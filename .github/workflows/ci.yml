@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prettier
+        run: npm run format:check
+      - name: ESLint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test -- --watchAll=false
+      - name: Production build
+        run: npm run build
+      - name: Build Storybook
+        run: npm run build-storybook
+      - name: Build Docker image
+        run: docker build -t kopparthi_jashwanth_coding_assignment14 .
